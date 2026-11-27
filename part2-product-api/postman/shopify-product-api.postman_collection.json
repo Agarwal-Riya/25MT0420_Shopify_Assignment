@@ -1,0 +1,528 @@
+{
+  "info": {
+    "name": "Shopify Product API (Part 2)",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Set baseUrl, apiKey and shopifyClientSecret in the collection variables. Run 'Create product' first: it stores productId/variantId for the update requests."
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000"
+    },
+    {
+      "key": "apiKey",
+      "value": "change-me"
+    },
+    {
+      "key": "shopifyClientSecret",
+      "value": "change-me"
+    },
+    {
+      "key": "productId",
+      "value": ""
+    },
+    {
+      "key": "variantId",
+      "value": ""
+    },
+    {
+      "key": "nextCursor",
+      "value": ""
+    },
+    {
+      "key": "webhookId",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "Health",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "X-API-Key",
+            "value": "{{apiKey}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/health",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "health"
+          ]
+        },
+        "description": ""
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('200', () => pm.response.to.have.status(200));"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ]
+    },
+    {
+      "name": "List products (active, 5 per page)",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "X-API-Key",
+            "value": "{{apiKey}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/products?limit=5&status=active",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "products"
+          ],
+          "query": [
+            {
+              "key": "limit",
+              "value": "5"
+            },
+            {
+              "key": "status",
+              "value": "active"
+            }
+          ]
+        },
+        "description": ""
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('200', () => pm.response.to.have.status(200));",
+              "pm.collectionVariables.set('nextCursor', pm.response.json().pageInfo.nextCursor || '');"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ]
+    },
+    {
+      "name": "List products (next page)",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "X-API-Key",
+            "value": "{{apiKey}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/products?limit=5&status=active&cursor={{nextCursor}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "products"
+          ],
+          "query": [
+            {
+              "key": "limit",
+              "value": "5"
+            },
+            {
+              "key": "status",
+              "value": "active"
+            },
+            {
+              "key": "cursor",
+              "value": "{{nextCursor}}"
+            }
+          ]
+        },
+        "description": ""
+      }
+    },
+    {
+      "name": "Search products by title + vendor",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "X-API-Key",
+            "value": "{{apiKey}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/products?limit=10&q=tee&vendor=PEP Brands",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "products"
+          ],
+          "query": [
+            {
+              "key": "limit",
+              "value": "10"
+            },
+            {
+              "key": "q",
+              "value": "tee"
+            },
+            {
+              "key": "vendor",
+              "value": "PEP Brands"
+            }
+          ]
+        },
+        "description": ""
+      }
+    },
+    {
+      "name": "Create product (2 variants + inventory)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "X-API-Key",
+            "value": "{{apiKey}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/products",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "products"
+          ]
+        },
+        "description": "",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"Organic Cotton Tee\",\n  \"description\": \"Soft, breathable everyday tee.\",\n  \"vendor\": \"PEP Brands\",\n  \"productType\": \"Apparel\",\n  \"tags\": [\n    \"cotton\",\n    \"summer\"\n  ],\n  \"status\": \"DRAFT\",\n  \"variants\": [\n    {\n      \"options\": {\n        \"Size\": \"S\",\n        \"Colour\": \"Black\"\n      },\n      \"price\": \"499.00\",\n      \"compareAtPrice\": \"699.00\",\n      \"sku\": \"TEE-S-BLK\",\n      \"inventoryQuantity\": 10\n    },\n    {\n      \"options\": {\n        \"Size\": \"M\",\n        \"Colour\": \"Black\"\n      },\n      \"price\": \"499.00\",\n      \"sku\": \"TEE-M-BLK\",\n      \"inventoryQuantity\": 5\n    }\n  ]\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('201', () => pm.response.to.have.status(201));",
+              "const p = pm.response.json().product;",
+              "pm.collectionVariables.set('productId', p.legacyId);",
+              "pm.collectionVariables.set('variantId', p.variants[0].id.split('/').pop());"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Create product \u2014 validation error (400)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "X-API-Key",
+            "value": "{{apiKey}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/products",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "products"
+          ]
+        },
+        "description": "",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"\",\n  \"variants\": []\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('400', () => pm.response.to.have.status(400));"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Update product fields + variant price",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "X-API-Key",
+            "value": "{{apiKey}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/products/{{productId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "products",
+            "{{productId}}"
+          ]
+        },
+        "description": "",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"Organic Cotton Tee (2026)\",\n  \"status\": \"ACTIVE\",\n  \"variants\": [\n    {\n      \"id\": \"{{variantId}}\",\n      \"price\": \"549.00\",\n      \"compareAtPrice\": \"749.00\"\n    }\n  ]\n}"
+        }
+      }
+    },
+    {
+      "name": "Update inventory (inventorySetQuantities)",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "X-API-Key",
+            "value": "{{apiKey}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/products/{{productId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "products",
+            "{{productId}}"
+          ]
+        },
+        "description": "Sets 'available' at the default location using compare-and-set. Add locationId for another location, expectedQuantity for caller-side concurrency control.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"inventory\": [\n    {\n      \"variantId\": \"{{variantId}}\",\n      \"quantity\": 25\n    }\n  ]\n}"
+        }
+      }
+    },
+    {
+      "name": "Update inventory with stale expectedQuantity (409)",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "X-API-Key",
+            "value": "{{apiKey}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/products/{{productId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "products",
+            "{{productId}}"
+          ]
+        },
+        "description": "",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"inventory\": [\n    {\n      \"variantId\": \"{{variantId}}\",\n      \"quantity\": 1,\n      \"expectedQuantity\": 99999\n    }\n  ]\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('409', () => pm.response.to.have.status(409));"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Webhook products/update (signed)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "X-API-Key",
+            "value": "{{apiKey}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "X-Shopify-Topic",
+            "value": "products/update"
+          },
+          {
+            "key": "X-Shopify-Shop-Domain",
+            "value": "your-store.myshopify.com"
+          },
+          {
+            "key": "X-Shopify-Webhook-Id",
+            "value": "{{webhookId}}"
+          },
+          {
+            "key": "X-Shopify-Event-Id",
+            "value": "evt-{{webhookId}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/webhooks/products-update",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "webhooks",
+            "products-update"
+          ]
+        },
+        "description": "Send twice: the second response says duplicate:true. Set X-Shopify-Shop-Domain to your store.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"id\": 9000000001,\n  \"admin_graphql_api_id\": \"gid://shopify/Product/9000000001\",\n  \"title\": \"Test Tee\",\n  \"status\": \"active\",\n  \"vendor\": \"PEP\",\n  \"updated_at\": \"2026-11-27T10:00:00Z\",\n  \"variants\": [\n    {\n      \"id\": 1,\n      \"sku\": \"TEST-1\",\n      \"price\": \"499.00\",\n      \"inventory_quantity\": 7\n    }\n  ]\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "exec": [
+              "// Signs the raw body exactly like Shopify does (HMAC-SHA256, base64, keyed with the app's client secret)",
+              "const body = pm.request.body.raw;",
+              "const sig = CryptoJS.HmacSHA256(body, pm.environment.get('shopifyClientSecret') || pm.collectionVariables.get('shopifyClientSecret')).toString(CryptoJS.enc.Base64);",
+              "pm.request.headers.upsert({ key: 'X-Shopify-Hmac-Sha256', value: sig });",
+              "if (!pm.collectionVariables.get('webhookId')) pm.collectionVariables.set('webhookId', pm.variables.replaceIn('{{$guid}}'));"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Webhook with bad signature (401)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "X-API-Key",
+            "value": "{{apiKey}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "X-Shopify-Hmac-Sha256",
+            "value": "invalid"
+          },
+          {
+            "key": "X-Shopify-Topic",
+            "value": "products/update"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/webhooks/products-update",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "webhooks",
+            "products-update"
+          ]
+        },
+        "description": "",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"id\": 1\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('401', () => pm.response.to.have.status(401));"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Recorded product-update events",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "X-API-Key",
+            "value": "{{apiKey}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/product-events?limit=10",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "product-events"
+          ],
+          "query": [
+            {
+              "key": "limit",
+              "value": "10"
+            }
+          ]
+        },
+        "description": ""
+      }
+    }
+  ]
+}
