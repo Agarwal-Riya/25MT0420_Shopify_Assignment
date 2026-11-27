@@ -1,0 +1,24 @@
+{%- comment -%}
+  Blog article card. Accepts: article, sizes, show_date, show_excerpt, lazy.
+{%- endcomment -%}
+{%- liquid
+  assign excerpt = article.excerpt | strip_html | strip
+  if excerpt == blank
+    assign excerpt = article.content | strip_html | strip
+  endif
+  assign excerpt = excerpt | truncatewords: 22
+-%}
+<article class="mcl-card mcl-card--article">
+  {%- render 'mcl-image', image: article.image, alt: article.title, sizes: sizes, lazy: lazy, placeholder: 'lifestyle-1' -%}
+  <div class="mcl-card__body">
+    {%- if show_date and article.published_at != blank -%}
+      <p class="mcl-card__meta">{{ article.published_at | time_tag: format: 'date' }}</p>
+    {%- endif -%}
+    <h3 class="mcl-card__title">
+      <a class="mcl-card__link" href="{{ article.url }}">{{ article.title | escape }}</a>
+    </h3>
+    {%- if show_excerpt and excerpt != blank -%}
+      <p class="mcl-card__text">{{ excerpt | escape }}</p>
+    {%- endif -%}
+  </div>
+</article>

@@ -1,0 +1,30 @@
+{
+  "sections": {
+    "featured-products": {
+      "type": "multi-content-listing",
+      "settings": {
+        "content_type": "products",
+        "product_source": "collection",
+        "collection": "frontpage",
+        "heading": "Best sellers",
+        "max_items": 8,
+        "items_per_row_desktop": 4,
+        "mobile_items_per_view": "1.5"
+      }
+    },
+    "journal": {
+      "type": "multi-content-listing",
+      "settings": { "content_type": "articles", "blog": "news", "heading": "From the journal" }
+    },
+    "info-pages": {
+      "type": "multi-content-listing",
+      "settings": { "content_type": "pages", "heading": "Good to know", "show_view_all": false },
+      "blocks": {
+        "about": { "type": "page", "settings": { "page": "about-us" } },
+        "contact": { "type": "page", "settings": { "page": "contact" } }
+      },
+      "block_order": ["about", "contact"]
+    }
+  },
+  "order": ["featured-products", "journal", "info-pages"]
+}

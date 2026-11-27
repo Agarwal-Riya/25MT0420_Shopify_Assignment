@@ -1,0 +1,170 @@
+/* Multi-content listing — every rule is scoped under .mcl / .mcl-card / mcl-slider.
+   Per-instance values (gap, items per view, colours, image ratio) come from CSS variables set
+   inline on each section's root, so two instances never affect each other. */
+
+.mcl {
+  --mcl-per-view: var(--mcl-mobile, 1.5);
+  background: var(--mcl-bg, transparent);
+  color: var(--mcl-text, inherit);
+  padding-block: clamp(2.4rem, 5vw, 4.8rem);
+  /* Belt and braces: nothing inside may widen the page. */
+  overflow: hidden;
+  overflow: clip;
+}
+
+@media (min-width: 750px) {
+  .mcl { --mcl-per-view: min(var(--mcl-desktop, 4), 3); }
+}
+@media (min-width: 990px) {
+  .mcl { --mcl-per-view: var(--mcl-desktop, 4); }
+}
+
+.mcl__inner {
+  max-width: var(--page-width, 120rem);
+  margin-inline: auto;
+  padding-inline: 1.5rem;
+}
+@media (min-width: 750px) {
+  .mcl__inner { padding-inline: 5rem; }
+}
+
+.mcl__header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1.2rem 2.4rem;
+  margin-bottom: 2rem;
+}
+.mcl__heading { margin: 0; }
+.mcl__subheading { margin-top: 0.6rem; opacity: 0.8; }
+.mcl__subheading > :first-child { margin-top: 0; }
+.mcl__subheading > :last-child { margin-bottom: 0; }
+.mcl__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 1.2rem 2rem; }
+.mcl__cta {
+  display: inline-block;
+  padding: 1rem 2rem;
+  border: 1px solid currentColor;
+  border-radius: 4px;
+  color: inherit;
+  text-decoration: none;
+}
+.mcl__cta:hover { background: currentColor; }
+.mcl__cta:hover { color: var(--mcl-bg, #fff); background: var(--mcl-text, #121212); }
+.mcl__view-all { color: inherit; text-underline-offset: 0.3rem; }
+
+/* ---- Slider ---- */
+.mcl__slider { position: relative; display: block; }
+
+.mcl__controls { display: none; justify-content: flex-end; gap: 0.8rem; margin-bottom: 1.2rem; }
+/* Arrows only appear when there is something to scroll to (set by JS). */
+.mcl__slider[data-overflowing] .mcl__controls { display: flex; }
+
+.mcl__arrow {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 4.4rem;
+  height: 4.4rem; /* 44px touch target */
+  padding: 0;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  transition: opacity 0.2s, background-color 0.2s;
+}
+.mcl__arrow:hover:not([disabled]) { background: rgba(127, 127, 127, 0.15); }
+.mcl__arrow[disabled] { opacity: 0.35; cursor: default; }
+
+.mcl__track {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: calc((100% - (var(--mcl-per-view) - 1) * var(--mcl-gap, 16px)) / var(--mcl-per-view));
+  gap: var(--mcl-gap, 16px);
+  margin: 0;
+  padding: 0 0 0.4rem;
+  list-style: none;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scroll-behavior: smooth;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+.mcl__track::-webkit-scrollbar { display: none; }
+.mcl__track:focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
+
+/* Slider disabled: wrap into rows instead. */
+.mcl__track--grid {
+  grid-auto-flow: row;
+  grid-template-columns: repeat(var(--mcl-grid-cols, 2), minmax(0, 1fr));
+  overflow: visible;
+  scroll-snap-type: none;
+}
+@media (min-width: 750px) { .mcl__track--grid { --mcl-grid-cols: min(var(--mcl-desktop, 4), 3); } }
+@media (min-width: 990px) { .mcl__track--grid { --mcl-grid-cols: var(--mcl-desktop, 4); } }
+
+.mcl__item { min-width: 0; scroll-snap-align: start; }
+
+@media (prefers-reduced-motion: reduce) {
+  .mcl__track { scroll-behavior: auto; }
+  .mcl-card__img { transition: none !important; }
+}
+
+/* ---- Cards ---- */
+.mcl-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+.mcl-card__media {
+  position: relative;
+  aspect-ratio: var(--mcl-ratio, 1 / 1);
+  overflow: hidden;
+  border-radius: 6px;
+  background: rgba(127, 127, 127, 0.08);
+}
+.mcl-card__img,
+.mcl-card__placeholder {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.mcl-card__placeholder { fill: currentColor; opacity: 0.4; }
+.mcl-card__img { transition: transform 0.4s ease; }
+.mcl-card:hover .mcl-card__img { transform: scale(1.03); }
+
+.mcl-card__badges { position: absolute; top: 1rem; left: 1rem; display: flex; gap: 0.6rem; }
+.mcl-badge { padding: 0.3rem 0.9rem; border-radius: 99px; background: #c0392b; color: #fff; font-size: 1.2rem; }
+.mcl-badge--muted { background: #4a4a4a; }
+
+.mcl-card__body { display: flex; flex-direction: column; gap: 0.4rem; padding-top: 1.2rem; }
+.mcl-card__title { margin: 0; font-size: 1.6rem; line-height: 1.3; }
+.mcl-card__link { color: inherit; text-decoration: none; }
+/* Stretched link: the whole card is clickable, the link is announced once with a clear name. */
+.mcl-card__link::after { content: ""; position: absolute; inset: 0; z-index: 1; }
+.mcl-card__link:hover { text-decoration: underline; text-underline-offset: 0.3rem; }
+.mcl-card:focus-within { outline: 2px solid currentColor; outline-offset: 4px; border-radius: 6px; }
+.mcl-card__link:focus-visible { outline: none; }
+
+.mcl-card__meta { margin: 0; font-size: 1.3rem; opacity: 0.7; }
+.mcl-card__text,
+.mcl-card__note { margin: 0; font-size: 1.4rem; opacity: 0.85; }
+.mcl-card__note { font-style: italic; }
+
+.mcl-price { margin: 0.2rem 0 0; display: flex; flex-wrap: wrap; gap: 0.2rem 0.8rem; align-items: baseline; }
+.mcl-price__current--sale { color: #c0392b; }
+.mcl-price__compare { opacity: 0.6; font-size: 0.9em; }
+
+.mcl__visually-hidden {
+  position: absolute !important;
+  width: 1px; height: 1px;
+  margin: -1px; padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}

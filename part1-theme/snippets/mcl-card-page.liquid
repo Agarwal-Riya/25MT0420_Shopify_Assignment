@@ -1,0 +1,26 @@
+{%- comment -%}
+  Page card. Accepts: page, image (block image_picker), description (block text), sizes, lazy.
+  Pages have no featured image in Shopify, so the image comes from the block, then from the page
+  metafield custom.featured_image (file reference). The description falls back to the page content.
+{%- endcomment -%}
+{%- liquid
+  assign card_image = image
+  if card_image == blank
+    assign card_image = page.metafields.custom.featured_image.value
+  endif
+  assign text = description
+  if text == blank
+    assign text = page.content | strip_html | strip | truncatewords: 20
+  endif
+-%}
+<article class="mcl-card mcl-card--page">
+  {%- render 'mcl-image', image: card_image, alt: page.title, sizes: sizes, lazy: lazy, placeholder: 'image' -%}
+  <div class="mcl-card__body">
+    <h3 class="mcl-card__title">
+      <a class="mcl-card__link" href="{{ page.url }}">{{ page.title | escape }}</a>
+    </h3>
+    {%- if text != blank -%}
+      <p class="mcl-card__text">{{ text | escape }}</p>
+    {%- endif -%}
+  </div>
+</article>

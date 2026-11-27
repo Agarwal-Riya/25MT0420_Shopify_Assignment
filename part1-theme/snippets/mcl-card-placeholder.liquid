@@ -1,0 +1,20 @@
+{%- comment -%} Shown only in the theme editor while the section has no content selected. {%- endcomment -%}
+{%- liquid
+  case content_type
+    when 'products'
+      assign svg = 'product-' | append: index
+    when 'collections'
+      assign svg = 'collection-' | append: index
+    when 'articles'
+      assign svg = 'lifestyle-1'
+    else
+      assign svg = 'image'
+  endcase
+-%}
+<article class="mcl-card mcl-card--placeholder">
+  <div class="mcl-card__media">{{ svg | placeholder_svg_tag: 'mcl-card__placeholder' }}</div>
+  <div class="mcl-card__body">
+    <h3 class="mcl-card__title">Example {{ content_type | remove: 's' }} {{ index }}</h3>
+    <p class="mcl-card__meta">Choose content in the section settings.</p>
+  </div>
+</article>

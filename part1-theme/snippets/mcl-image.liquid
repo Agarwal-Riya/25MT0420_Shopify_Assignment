@@ -1,0 +1,26 @@
+{%- comment -%}
+  Responsive card image. Accepts: image, alt, sizes, lazy (bool), placeholder (placeholder_svg_tag name).
+  Shopify's CDN resizes on the fly; srcset + sizes lets the browser fetch only the width it needs.
+  Cards in the first visible row load eagerly; the rest are lazy-loaded.
+{%- endcomment -%}
+<div class="mcl-card__media">
+  {%- if image != blank -%}
+    {%- liquid
+      assign alt_text = image.alt | default: alt | escape
+      if lazy
+        assign loading = 'lazy'
+      else
+        assign loading = 'eager'
+      endif
+    -%}
+    {{- image | image_url: width: 1200 | image_tag:
+        widths: '240, 360, 480, 600, 800, 1000, 1200',
+        sizes: sizes,
+        loading: loading,
+        alt: alt_text,
+        class: 'mcl-card__img'
+    -}}
+  {%- else -%}
+    {{- placeholder | default: 'image' | placeholder_svg_tag: 'mcl-card__placeholder' -}}
+  {%- endif -%}
+</div>

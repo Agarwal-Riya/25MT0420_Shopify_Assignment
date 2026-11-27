@@ -1,0 +1,49 @@
+{%- comment -%}
+  Product card. Accepts: product, sizes, show_vendor, show_highlight, lazy.
+  The whole card is clickable through a stretched link on the title, so screen readers hear one
+  link named after the product instead of a card-sized link.
+{%- endcomment -%}
+{%- liquid
+  assign on_sale = false
+  if product.compare_at_price > product.price
+    assign on_sale = true
+  endif
+  assign highlight = product.metafields.custom.highlight.value
+-%}
+<article class="mcl-card mcl-card--product">
+  {%- render 'mcl-image', image: product.featured_image, alt: product.title, sizes: sizes, lazy: lazy, placeholder: 'product-1' -%}
+  {%- if on_sale or product.available == false -%}
+    <div class="mcl-card__badges">
+      {%- if product.available == false -%}
+        <span class="mcl-badge mcl-badge--muted">Sold out</span>
+      {%- elsif on_sale -%}
+        <span class="mcl-badge">Sale</span>
+      {%- endif -%}
+    </div>
+  {%- endif -%}
+  <div class="mcl-card__body">
+    {%- if show_vendor and product.vendor != blank -%}
+      <p class="mcl-card__meta">{{ product.vendor | escape }}</p>
+    {%- endif -%}
+    <h3 class="mcl-card__title">
+      <a class="mcl-card__link" href="{{ product.url }}">{{ product.title | escape }}</a>
+    </h3>
+    {%- if show_highlight and highlight != blank -%}
+      <p class="mcl-card__note">{{ highlight | escape }}</p>
+    {%- endif -%}
+    <p class="mcl-price">
+      {%- if on_sale -%}
+        <span class="mcl__visually-hidden">Sale price</span>
+        <span class="mcl-price__current mcl-price__current--sale">
+          {%- if product.price_varies %}From {% endif %}{{ product.price | money -}}
+        </span>
+        <span class="mcl__visually-hidden">Regular price</span>
+        <s class="mcl-price__compare">{{ product.compare_at_price | money }}</s>
+      {%- else -%}
+        <span class="mcl-price__current">
+          {%- if product.price_varies %}From {% endif %}{{ product.price | money -}}
+        </span>
+      {%- endif -%}
+    </p>
+  </div>
+</article>

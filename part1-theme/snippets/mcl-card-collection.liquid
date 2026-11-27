@@ -1,0 +1,22 @@
+{%- comment -%}
+  Collection card. Accepts: collection, sizes, show_description, lazy.
+  Description: collection metafield custom.tagline if set, else the collection description (plain text).
+{%- endcomment -%}
+{%- liquid
+  assign description = collection.metafields.custom.tagline.value
+  if description == blank
+    assign description = collection.description | strip_html | strip | truncatewords: 18
+  endif
+-%}
+<article class="mcl-card mcl-card--collection">
+  {%- render 'mcl-image', image: collection.featured_image, alt: collection.title, sizes: sizes, lazy: lazy, placeholder: 'collection-1' -%}
+  <div class="mcl-card__body">
+    <h3 class="mcl-card__title">
+      <a class="mcl-card__link" href="{{ collection.url }}">{{ collection.title | escape }}</a>
+    </h3>
+    {%- if show_description and description != blank -%}
+      <p class="mcl-card__text">{{ description | escape }}</p>
+    {%- endif -%}
+    <p class="mcl-card__meta">{{ collection.products_count }} {{ collection.products_count | pluralize: 'product', 'products' }}</p>
+  </div>
+</article>
