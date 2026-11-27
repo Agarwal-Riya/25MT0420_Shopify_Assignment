@@ -1,0 +1,44 @@
+# Example GitHub Actions workflow for a theme repository: deploy with Shopify CLI, then report the
+# deployment to Master Logs. Store secrets in the repo's Settings -> Secrets and variables -> Actions.
+name: Deploy theme
+on:
+  push:
+    branches: [main]
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 2 }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm install -g @shopify/cli
+      - name: Push theme
+        id: push
+        env:
+          SHOPIFY_CLI_THEME_TOKEN: ${{ secrets.SHOPIFY_THEME_ACCESS_PASSWORD }}
+          SHOPIFY_FLAG_STORE: ${{ vars.SHOPIFY_STORE }}
+        run: shopify theme push --theme ${{ vars.SHOPIFY_THEME_ID }} --allow-live --no-color
+      - name: Report deployment to Master Logs
+        if: always()
+        env:
+          MASTER_LOGS_URL: ${{ vars.MASTER_LOGS_URL }}
+          DEPLOY_WEBHOOK_SECRET: ${{ secrets.MASTER_LOGS_DEPLOY_SECRET }}
+          STATUS: ${{ steps.push.outcome == 'success' && 'succeeded' || 'failed' }}
+        run: |
+          FILES=$(git diff --name-only HEAD~1 HEAD | jq -R . | jq -s -c .)
+          BODY=$(jq -n -c \
+            --arg id "gha-${{ github.run_id }}-${{ github.run_attempt }}" \
+            --arg shop "${{ vars.SHOPIFY_STORE }}" --arg theme "${{ vars.SHOPIFY_THEME_ID }}" \
+            --arg status "$STATUS" --arg sha "${{ github.sha }}" \
+            --arg msg "${{ github.event.head_commit.message }}" \
+            --arg author "${{ github.event.head_commit.author.name }}" --arg user "${{ github.event.head_commit.author.username }}" \
+            --arg actor "${{ github.actor }}" --arg branch "${{ github.ref_name }}" --arg repo "${{ github.repository }}" \
+            --arg run "${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}" \
+            --arg at "$(date -u +%Y-%m-%dT%H:%M:%SZ)" --argjson files "$FILES" \
+            '{delivery_id:$id, shop_domain:$shop, theme_id:$theme, status:$status, commit_sha:$sha, commit_message:$msg,
+              commit_author:{name:$author, username:$user}, triggered_by:$actor, branch:$branch, repository:$repo,
+              run_url:$run, pipeline:"GitHub Actions", environment:"production", files_changed:$files, deployed_at:$at}')
+          SIG=$(printf '%s' "$BODY" | openssl dgst -sha256 -hmac "$DEPLOY_WEBHOOK_SECRET" | sed 's/^.* //')
+          curl -sS -f -X POST "$MASTER_LOGS_URL/api/webhooks/deployments" \
+            -H "Content-Type: application/json" -H "X-Deploy-Signature: sha256=$SIG" --data "$BODY"

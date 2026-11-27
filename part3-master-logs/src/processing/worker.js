@@ -129,7 +129,9 @@ export async function processDelivery(d) {
       action = String(diff.updated.status).toUpperCase() === 'ACTIVE' ? 'activated' : 'deactivated';
     }
 
-    const name = draft.resourceName || prev?.snapshot?.title || prev?.snapshot?.name || null;
+    // A late (out-of-order) delivery carries stale values; keep showing the resource's current name.
+    const currentName = prev?.snapshot?.title || prev?.snapshot?.name || null;
+    const name = (isOlder ? currentName : null) || draft.resourceName || currentName;
     if (actor.actor_type === 'unknown') flags.push('unknown_actor');
     if (draft.category === 'themes' && outsideWindow(draft.eventTime, config.deployWindow)) flags.push('outside_deploy_window');
 

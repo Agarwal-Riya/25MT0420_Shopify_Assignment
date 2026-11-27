@@ -1,0 +1,43 @@
+# Render Blueprint: New > Blueprint > select this repo. Fill in the "sync: false" values in the dashboard.
+services:
+  - type: web
+    name: pep-shopify-product-api
+    runtime: node
+    plan: free
+    rootDir: part2-product-api
+    buildCommand: npm ci --omit=dev
+    startCommand: npm start
+    healthCheckPath: /health
+    envVars:
+      - { key: NODE_ENV, value: production }
+      - { key: NODE_VERSION, value: "22" }
+      - { key: DATABASE_SSL, value: "true" }
+      - { key: SHOPIFY_API_VERSION, value: "2026-10" }
+      - { key: API_KEY, generateValue: true }
+      - { key: DATABASE_URL, sync: false }
+      - { key: SHOPIFY_SHOP, sync: false }
+      - { key: SHOPIFY_CLIENT_ID, sync: false }
+      - { key: SHOPIFY_CLIENT_SECRET, sync: false }
+  - type: web
+    name: pep-shopify-master-logs
+    runtime: node
+    plan: free
+    rootDir: part3-master-logs
+    buildCommand: npm ci --omit=dev
+    startCommand: npm start
+    healthCheckPath: /health
+    envVars:
+      - { key: NODE_ENV, value: production }
+      - { key: NODE_VERSION, value: "22" }
+      - { key: DATABASE_SSL, value: "true" }
+      - { key: SHOPIFY_API_VERSION, value: "2026-10" }
+      - { key: JWT_SECRET, generateValue: true }
+      - { key: DEPLOY_WEBHOOK_SECRET, generateValue: true }
+      - { key: ADMIN_USERNAME, value: admin }
+      - { key: ALLOW_DEMO_STORES, value: "true" }
+      - { key: DEPLOY_WINDOW, value: "Mon-Fri 10:00-19:00" }
+      - { key: DATABASE_URL, sync: false }
+      - { key: PUBLIC_URL, sync: false }
+      - { key: ENCRYPTION_KEY, sync: false }
+      - { key: SHOPIFY_APP_CLIENT_SECRET, sync: false }
+      - { key: ADMIN_PASSWORD, sync: false }

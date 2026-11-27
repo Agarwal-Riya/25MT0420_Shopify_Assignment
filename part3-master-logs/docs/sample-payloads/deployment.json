@@ -1,0 +1,19 @@
+{
+  "_headers": { "X-Deploy-Signature": "sha256=<hex HMAC of the raw body with DEPLOY_WEBHOOK_SECRET>" },
+  "delivery_id": "gha-1234567890-1",
+  "shop_domain": "example-store.myshopify.com",
+  "theme_id": 140001,
+  "theme_name": "Dawn – Winter 2026",
+  "environment": "production",
+  "status": "succeeded",
+  "commit_sha": "4d062141c2b0b2d9a3c5f1e0b7a6d5c4e3f2a1b0",
+  "commit_message": "Fix sticky header on mobile",
+  "commit_author": { "name": "Riya Agarwal", "username": "Agarwal-Riya" },
+  "triggered_by": "Agarwal-Riya",
+  "branch": "main",
+  "repository": "Agarwal-Riya/hyphen-theme",
+  "run_url": "https://github.com/Agarwal-Riya/hyphen-theme/actions/runs/1234567890",
+  "pipeline": "GitHub Actions",
+  "files_changed": ["sections/header.liquid", "assets/base.css"],
+  "deployed_at": "2026-11-27T18:35:37Z"
+}

@@ -1,0 +1,13 @@
+{
+  "_headers": { "X-Shopify-Topic": "themes/publish", "X-Shopify-Shop-Domain": "example-store.myshopify.com" },
+  "id": 140001,
+  "admin_graphql_api_id": "gid://shopify/OnlineStoreTheme/140001",
+  "name": "Dawn – Winter 2026",
+  "role": "main",
+  "theme_store_id": null,
+  "previewable": true,
+  "processing": false,
+  "created_at": "2026-11-27T23:07:37+05:30",
+  "updated_at": "2026-11-28T00:03:37+05:30",
+  "_note": "No file list and no actor: the webhook says the theme changed, not which files or who."
+}

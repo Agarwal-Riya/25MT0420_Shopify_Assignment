@@ -1,0 +1,449 @@
+{
+  "info": {
+    "name": "Shopify Master Logs (Part 3)",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Log in first (cookie is kept by Postman). shopifySecret = the store's webhook secret (the app client secret, or a demo store's secret)."
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000"
+    },
+    {
+      "key": "username",
+      "value": "admin"
+    },
+    {
+      "key": "password",
+      "value": "change-me"
+    },
+    {
+      "key": "shopDomain",
+      "value": "your-store.myshopify.com"
+    },
+    {
+      "key": "shopifySecret",
+      "value": "change-me"
+    },
+    {
+      "key": "deploySecret",
+      "value": "change-me"
+    },
+    {
+      "key": "activityId",
+      "value": "1"
+    }
+  ],
+  "item": [
+    {
+      "name": "Health",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/health",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "health"
+          ]
+        },
+        "description": ""
+      }
+    },
+    {
+      "name": "Login",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/auth/login",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "auth",
+            "login"
+          ]
+        },
+        "description": "",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"username\": \"{{username}}\",\n  \"password\": \"{{password}}\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('200', () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "List stores",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/stores",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "stores"
+          ]
+        },
+        "description": ""
+      }
+    },
+    {
+      "name": "Connect store (Dev Dashboard app)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/stores/connect",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "stores",
+            "connect"
+          ]
+        },
+        "description": "",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"store_name\": \"My dev store\",\n  \"shop_domain\": \"{{shopDomain}}\",\n  \"client_id\": \"<client id>\",\n  \"client_secret\": \"<client secret>\"\n}"
+        }
+      }
+    },
+    {
+      "name": "Webhook: products/update (signed)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "X-Shopify-Topic",
+            "value": "products/update"
+          },
+          {
+            "key": "X-Shopify-Shop-Domain",
+            "value": "{{shopDomain}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/webhooks/shopify",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "webhooks",
+            "shopify"
+          ]
+        },
+        "description": "",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"id\": 8800000001,\n  \"admin_graphql_api_id\": \"gid://shopify/Product/8800000001\",\n  \"title\": \"Coffee Body Scrub 100g\",\n  \"status\": \"active\",\n  \"vendor\": \"mCaffeine\",\n  \"updated_at\": \"2026-11-27T18:30:00Z\",\n  \"variants\": [\n    {\n      \"id\": 501,\n      \"title\": \"100g\",\n      \"sku\": \"MC-100\",\n      \"price\": \"449.00\",\n      \"inventory_quantity\": 95\n    }\n  ]\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const body = pm.request.body.raw;",
+              "pm.request.headers.upsert({ key: 'X-Shopify-Hmac-Sha256', value: CryptoJS.HmacSHA256(body, pm.collectionVariables.get('shopifySecret')).toString(CryptoJS.enc.Base64) });",
+              "pm.request.headers.upsert({ key: 'X-Shopify-Webhook-Id', value: pm.variables.replaceIn('{{$guid}}') });",
+              "pm.request.headers.upsert({ key: 'X-Shopify-Event-Id', value: pm.variables.replaceIn('{{$guid}}') });",
+              "pm.request.headers.upsert({ key: 'X-Shopify-Triggered-At', value: new Date().toISOString() });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Webhook: bad signature (401)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "X-Shopify-Topic",
+            "value": "products/update"
+          },
+          {
+            "key": "X-Shopify-Shop-Domain",
+            "value": "{{shopDomain}}"
+          },
+          {
+            "key": "X-Shopify-Hmac-Sha256",
+            "value": "invalid"
+          },
+          {
+            "key": "X-Shopify-Webhook-Id",
+            "value": "x"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/webhooks/shopify",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "webhooks",
+            "shopify"
+          ]
+        },
+        "description": "",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"id\": 1\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('401', () => pm.response.to.have.status(401));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Deployment event (signed)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/webhooks/deployments",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "webhooks",
+            "deployments"
+          ]
+        },
+        "description": "",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"delivery_id\": \"gha-1234567890-1\",\n  \"shop_domain\": \"example-store.myshopify.com\",\n  \"theme_id\": 140001,\n  \"theme_name\": \"Dawn \\u2013 Winter 2026\",\n  \"environment\": \"production\",\n  \"status\": \"succeeded\",\n  \"commit_sha\": \"4d062141c2b0b2d9a3c5f1e0b7a6d5c4e3f2a1b0\",\n  \"commit_message\": \"Fix sticky header on mobile\",\n  \"commit_author\": {\n    \"name\": \"Riya Agarwal\",\n    \"username\": \"Agarwal-Riya\"\n  },\n  \"triggered_by\": \"Agarwal-Riya\",\n  \"branch\": \"main\",\n  \"repository\": \"Agarwal-Riya/hyphen-theme\",\n  \"run_url\": \"https://github.com/Agarwal-Riya/hyphen-theme/actions/runs/1234567890\",\n  \"pipeline\": \"GitHub Actions\",\n  \"files_changed\": [\n    \"sections/header.liquid\",\n    \"assets/base.css\"\n  ],\n  \"deployed_at\": \"2026-11-27T18:35:37Z\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const body = pm.request.body.raw;",
+              "pm.request.headers.upsert({ key: 'X-Deploy-Signature', value: 'sha256=' + CryptoJS.HmacSHA256(body, pm.collectionVariables.get('deploySecret')).toString(CryptoJS.enc.Hex) });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Activities (filtered, IST range)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/activities?category=products,themes&from=2026-11-27T00:00&limit=25&page=1",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "activities"
+          ],
+          "query": [
+            {
+              "key": "category",
+              "value": "products,themes"
+            },
+            {
+              "key": "from",
+              "value": "2026-11-27T00:00"
+            },
+            {
+              "key": "limit",
+              "value": "25"
+            },
+            {
+              "key": "page",
+              "value": "1"
+            }
+          ]
+        },
+        "description": ""
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const j = pm.response.json(); if (j.items.length) pm.collectionVariables.set('activityId', j.items[0].id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Activities search",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/activities?q=coffee&actor_type=unknown",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "activities"
+          ],
+          "query": [
+            {
+              "key": "q",
+              "value": "coffee"
+            },
+            {
+              "key": "actor_type",
+              "value": "unknown"
+            }
+          ]
+        },
+        "description": ""
+      }
+    },
+    {
+      "name": "Activity detail",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/activities/{{activityId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "activities",
+            "{{activityId}}"
+          ]
+        },
+        "description": ""
+      }
+    },
+    {
+      "name": "Summary",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/activities/summary",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "activities",
+            "summary"
+          ]
+        },
+        "description": ""
+      }
+    },
+    {
+      "name": "Export CSV",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/activities/export?category=products",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "activities",
+            "export"
+          ],
+          "query": [
+            {
+              "key": "category",
+              "value": "products"
+            }
+          ]
+        },
+        "description": ""
+      }
+    },
+    {
+      "name": "Dead-letter deliveries",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/deliveries?status=dead",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "deliveries"
+          ],
+          "query": [
+            {
+              "key": "status",
+              "value": "dead"
+            }
+          ]
+        },
+        "description": ""
+      }
+    }
+  ]
+}
