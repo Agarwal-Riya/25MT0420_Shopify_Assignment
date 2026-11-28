@@ -8,6 +8,20 @@
 | 2. Product management API (Node.js + GraphQL Admin API) | [`part2-product-api/`](part2-product-api/README.md) | Complete. 20 automated tests, Postman collection. |
 | 3. Centralized master logs (multi-store) | [`part3-master-logs/`](part3-master-logs/README.md) · [architecture](part3-master-logs/docs/ARCHITECTURE.md) | MVP: 15 webhook topics + CI/CD events, dashboard, 14 tests |
 
+## Live demo
+
+| What | URL | Access |
+|---|---|---|
+| Development store (Part 1 section on the home page) | https://riya-pep-dev.myshopify.com | Storefront password shared in the submission email |
+| Part 2 product API | https://pep-shopify-product-api.onrender.com/health | `X-API-Key` shared in the submission email |
+| Part 3 Master Logs dashboard | https://pep-shopify-master-logs.onrender.com | user `admin`, password shared in the submission email |
+
+The free Render services sleep when idle. The first request can take about 50 seconds.
+
+**Screenshots** are in [`screenshots/`](screenshots/):
+- Part 1: all four content types, desktop and mobile, slider before and after clicking ›
+- Part 3: activity list, change detail with before/after values, connected store
+
 **Shopify Admin API version:** `2026-10` (latest stable), set by `SHOPIFY_API_VERSION`.
 **Auth:** Dev Dashboard app with the **client credentials grant**. Since 1 Jan 2026, new custom apps can't be created in the store admin.
 
