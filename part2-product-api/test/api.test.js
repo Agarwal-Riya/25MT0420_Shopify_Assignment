@@ -272,6 +272,11 @@ test('webhook: wrong topic 400, wrong shop 403, bad payload 400, missing webhook
   await webhook(productPayload(), { id: '' }).expect(400);
 });
 
+test('base URL describes the service instead of 404', async () => {
+  const res = await request(app).get('/').expect(200);
+  assert.match(res.body.service, /Product Management API/);
+});
+
 test('health reports database and API version', async () => {
   const res = await request(app).get('/health').expect(200);
   assert.equal(res.body.shopifyApiVersion, '2026-10');

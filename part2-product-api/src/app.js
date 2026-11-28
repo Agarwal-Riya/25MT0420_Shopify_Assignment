@@ -45,6 +45,22 @@ export function createApp() {
       res.status(503).json({ status: 'error', database: 'unreachable' });
     }
   });
+  // Landing response so opening the base URL in a browser explains the service instead of a 404.
+  app.get('/', (req, res) => res.json({
+    service: 'Shopify Product Management API (Part 2)',
+    shop: config.shopify.shopDomain,
+    shopifyApiVersion: config.shopify.apiVersion,
+    health: '/health',
+    auth: 'Send the X-API-Key header on /api/products and /api/product-events',
+    endpoints: [
+      'GET  /api/products?limit=10&status=active&cursor=&q=&vendor=',
+      'POST /api/products',
+      'PUT  /api/products/:id',
+      'POST /api/webhooks/products-update   (Shopify HMAC-signed)',
+      'GET  /api/product-events?limit=20&productId=',
+    ],
+    docs: 'https://github.com/Agarwal-Riya/25MT0420_Shopify_Assignment/tree/main/part2-product-api#readme',
+  }));
   app.use('/api/products', requireApiKey, productsRouter);
   app.use('/api/product-events', requireApiKey, eventsRouter);
   app.use((req, res) => res.status(404).json({ error: 'Not found.' }));
