@@ -40,3 +40,7 @@ export const config = {
 };
 
 if (config.jwtSecret.length < 32) throw new Error('JWT_SECRET must be at least 32 characters');
+// Fail at startup (visible in deploy logs) rather than on the first "Connect store".
+if (String(config.encryptionKey).trim().replace(/^["']|["']$/g, '').trim().length < 32) {
+  throw new Error('ENCRYPTION_KEY is too short: use 64 hex characters (node -e "console.log(require(\'crypto\').randomBytes(32).toString(\'hex\'))")');
+}

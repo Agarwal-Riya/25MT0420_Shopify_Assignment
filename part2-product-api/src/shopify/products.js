@@ -216,8 +216,10 @@ export async function updateProduct(productId, input, { requestId } = {}) {
         if (stale) throw new HttpError(409, 'Inventory changed in Shopify since it was read. Re-read the current quantity and retry.', r.userErrors);
         throw new ShopifyUserError('inventorySetQuantities', r.userErrors);
       }
+      // Shopify reports one change per affected quantity name (e.g. "available" and "on_hand").
       inventoryChanges.push(...(r.inventoryAdjustmentGroup?.changes || []).map((c) => ({
-        inventoryItemId: c.item?.id, locationId: c.location?.id, delta: c.delta, quantityAfterChange: c.quantityAfterChange,
+        name: c.name, inventoryItemId: c.item?.id, locationId: c.location?.id, delta: c.delta,
+        ...(c.quantityAfterChange !== null && c.quantityAfterChange !== undefined ? { quantityAfterChange: c.quantityAfterChange } : {}),
       })));
       applied.push('inventory');
     } catch (err) { fail(err); }

@@ -3,11 +3,20 @@
 import crypto from 'node:crypto';
 import { config } from './config.js';
 
+// Accepts 64 hex chars or base64 for 32 bytes. Stray whitespace/quotes (common when pasting into a
+// dashboard) are removed. Any other value of at least 32 characters is stretched to 32 bytes with
+// SHA-256, so a long random passphrase works too. Shorter values are refused at startup (config.js).
+let cachedKey = null;
+export function deriveKey(rawValue) {
+  const raw = String(rawValue || '').trim().replace(/^["']|["']$/g, '').trim();
+  if (/^[0-9a-f]{64}$/i.test(raw)) return Buffer.from(raw, 'hex');
+  if (/^[A-Za-z0-9+/]{43}=$/.test(raw)) return Buffer.from(raw, 'base64');
+  if (raw.length >= 32) return crypto.createHash('sha256').update(raw, 'utf8').digest();
+  throw new Error('ENCRYPTION_KEY must be 64 hex characters (or at least 32 random characters)');
+}
 function key() {
-  const raw = config.encryptionKey;
-  const buf = /^[0-9a-f]{64}$/i.test(raw) ? Buffer.from(raw, 'hex') : Buffer.from(raw, 'base64');
-  if (buf.length !== 32) throw new Error('ENCRYPTION_KEY must be 32 bytes (64 hex chars or base64)');
-  return buf;
+  cachedKey ??= deriveKey(config.encryptionKey);
+  return cachedKey;
 }
 
 export function encrypt(plain) {
